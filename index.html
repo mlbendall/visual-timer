@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Green yellow red timer</title>
+<meta name="claude:search" content="A full-screen visual countdown timer for a phone. A green disc shrinks for 1 minute, a yellow disc shrinks for 2 minutes, then a solid red disc stays up. Tap to start, tap Done to stop and see the time taken. A kids' visual timer, traffic light timer, disappearing disc clock.">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#1b1b1b,#f6f6f6);--face:light-dark(#ececec,#2a2a2a);--green:#12a34a;--yellow:#ffc800;--red:#e3201b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:700 17px/1.4 Nunito,ui-rounded,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+main{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:16px;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+button{font:900 22px/1 Nunito,ui-rounded,system-ui,sans-serif;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:4px solid #2b7fff;outline-offset:3px}
+</style></head><body>
+<main>
+<style>
+header{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+#time{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+#sound{background:none;font-size:17px;font-weight:700;min-height:44px;padding:0 4px}
+</style>
+<header><span id="time">0:00</span><button id="sound" aria-pressed="true">Sound on</button></header>
+<style>
+#dial{background:none;padding:0;width:100%;height:100%;border-radius:24px}
+#dial svg{display:block;width:100%;height:100%}
+#ticks{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+</style>
+<button id="dial" aria-label="Start timer"><svg viewBox="0 0 220 220" aria-hidden="true">
+<circle cx="110" cy="110" r="94" fill="var(--face)"/>
+<circle id="full" cx="110" cy="110" r="94" fill="var(--green)"/>
+<path id="wedge"/>
+<g id="ticks"></g></svg></button>
+<style>
+footer{display:grid;gap:10px;text-align:center}
+#note{margin:0;min-height:24px}
+#row{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:12px;max-width:480px;width:100%;margin:auto}
+#row button{min-height:64px;border-radius:20px;background:var(--face)}
+#row #main{background:var(--ink);color:var(--bg)}
+@media(orientation:landscape) and (max-height:520px){main{grid-template-columns:minmax(0,1fr) 220px;grid-template-rows:auto minmax(0,1fr)}#dial{grid-row:1/3;grid-column:1}header{grid-column:2;grid-row:1}footer{grid-column:2;grid-row:2;align-self:end}#row{grid-auto-flow:row}}
+</style>
+<footer><p id="note" role="status"></p><div id="row"><button id="reset" hidden>Reset</button><button id="main">Start</button></div></footer>
+</main>
+<script>
+{
+const GREEN=60,YELLOW=120; // seconds
+const $=id=>document.getElementById(id),KEY='gyr-timer';
+let start=0,stopped=null,sound=true,phase='',ac=null,lock=null,awake=true;
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s.sound===false)sound=false;if(s.start&&Date.now()-s.start<6e5)start=s.start}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({start:stopped===null?start:0,sound}))}catch(e){}};
+const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+$('ticks').innerHTML=Array.from({length:12},(_,i)=>`<path d="M110 6V${i%3?10:13}" transform="rotate(${i*30} 110 110)"/>`).join('');
+const audio=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{})}catch(e){}};
+const chime=notes=>{if(!sound||!ac||ac.state!=='running')return;notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.22;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.65)})};
+const keepAwake=async()=>{try{const l=await navigator.wakeLock.request('screen');if(start&&stopped===null){lock=l;awake=true}else l.release()}catch(e){awake=false}draw()};
+const letSleep=()=>{try{lock&&lock.release()}catch(e){}lock=null};
+const draw=()=>{
+  const t=stopped!==null?stopped:start?Math.max(0,(Date.now()-start)/1000):0;
+  const p=t<GREEN?'green':t<GREEN+YELLOW?'yellow':'red';
+  const gone=p==='green'?t/GREEN:p==='yellow'?(t-GREEN)/YELLOW:0;
+  const col=`var(--${p})`;
+  $('full').style.display=gone<.0005?'':'none';$('full').setAttribute('fill',col);
+  if(gone>=.0005){const a=gone*2*Math.PI;$('wedge').setAttribute('d',`M110 110L${110+94*Math.sin(a)} ${110-94*Math.cos(a)}A94 94 0 ${gone<.5?1:0} 1 110 16Z`);$('wedge').setAttribute('fill',col)}
+  else $('wedge').removeAttribute('d');
+  if(start&&stopped===null&&phase&&p!==phase)chime(p==='yellow'?[660,520]:[440,350,260]);
+  phase=p;
+  $('time').textContent=fmt(t);
+  const run=start&&stopped===null,label=!start?'Start':run?'Done':'Start again';
+  if($('main').textContent!==label)$('main').textContent=label;
+  $('reset').hidden=!start;
+  $('dial').setAttribute('aria-label',run?`Timer running, ${p}`:start?`Stopped on ${p}`:'Start timer');
+  const note=!start?'Tap the circle to start':!run?`Done in ${fmt(t)}`:awake?'':'Your screen may lock. Tap it now and then.';
+  if($('note').textContent!==note)$('note').textContent=note;
+};
+const loop=()=>{draw();if(start&&stopped===null)requestAnimationFrame(loop)};
+const go=()=>{audio();start=Date.now();stopped=null;phase='green';save();keepAwake();loop()};
+const reset=()=>{start=0;stopped=null;phase='';save();letSleep();draw()};
+$('main').onclick=()=>{if(start&&stopped===null){stopped=(Date.now()-start)/1000;save();letSleep();chime([520,660,780]);draw()}else go()};
+$('dial').onclick=()=>{if(!start)go();else audio()};
+$('reset').onclick=reset;
+const sl=()=>{$('sound').textContent=sound?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',sound)};
+$('sound').onclick=()=>{sound=!sound;audio();sl();save()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&start&&stopped===null)keepAwake()});
+sl();if(start){keepAwake();loop()}else draw();
+}
+</script>
+</body></html>
