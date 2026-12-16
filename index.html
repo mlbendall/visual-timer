@@ -1,87 +1,180 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <title>Green yellow red timer</title>
-<meta name="claude:search" content="A full-screen visual countdown timer for a phone. A green disc shrinks for 1 minute, a yellow disc shrinks for 2 minutes, then a solid red disc stays up. Tap to start, tap Done to stop and see the time taken. A kids' visual timer, traffic light timer, disappearing disc clock.">
+<meta name="claude:search" content="A full-screen visual countdown timer for a phone. A green disc shrinks, then a yellow disc, then a solid red disc stays up. Press Started to hold the color, then Done to open a free-time countdown: a sea that drains, with a lively duck for green, a boat for yellow or a sleepy whale for red. Times are adjustable in settings. A kids' visual timer, traffic light timer, reward timer.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;900&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#1b1b1b,#f6f6f6);--face:light-dark(#ececec,#2a2a2a);--green:#12a34a;--yellow:#ffc800;--red:#e3201b}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#111);--ink:light-dark(#1b1b1b,#f6f6f6);--face:light-dark(#ececec,#2a2a2a);--green:#12a34a;--yellow:#ffc800;--red:#e3201b;
+--pt:max(16px,env(safe-area-inset-top,0px));--pr:max(16px,env(safe-area-inset-right,0px));--pb:max(20px,env(safe-area-inset-bottom,0px));--pl:max(16px,env(safe-area-inset-left,0px))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:700 17px/1.4 Nunito,ui-rounded,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
-main{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:16px;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(20px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
-button{font:900 22px/1 Nunito,ui-rounded,system-ui,sans-serif;color:inherit;border:0;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{font:900 20px/1 Nunito,ui-rounded,system-ui,sans-serif;color:inherit;border:0;padding:0 8px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button:focus-visible{outline:4px solid #2b7fff;outline-offset:3px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
-<main>
 <style>
+#task{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:16px;padding:var(--pt) var(--pr) var(--pb) var(--pl)}
 header{display:flex;justify-content:space-between;align-items:center;min-height:44px}
 #time{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
-#sound{background:none;font-size:17px;font-weight:700;min-height:44px;padding:0 4px}
-</style>
-<header><span id="time">0:00</span><button id="sound" aria-pressed="true">Sound on</button></header>
-<style>
+#gear{background:none;width:44px;height:44px;padding:8px;margin-right:-8px}
+#gear svg{display:block;width:28px;height:28px}
 #dial{background:none;padding:0;width:100%;height:100%;border-radius:24px}
 #dial svg{display:block;width:100%;height:100%}
 #ticks{stroke:var(--ink);stroke-width:2.4;stroke-linecap:round}
+footer{display:grid;gap:10px;text-align:center}
+#note{margin:0;min-height:24px}
+#row{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;max-width:520px;width:100%;margin:auto}
+#row button{min-height:64px;border-radius:20px;background:var(--face)}
+#row .go{background:var(--ink);color:var(--bg)}
+@media(orientation:landscape) and (max-height:520px){#task{grid-template-columns:minmax(0,1fr) 220px;grid-template-rows:auto minmax(0,1fr)}#dial{grid-row:1/3;grid-column:1}header{grid-column:2;grid-row:1}footer{grid-column:2;grid-row:2;align-self:end}#row{grid-auto-flow:row}#row button{min-height:54px}}
 </style>
+<main id="task">
+<header><span id="time">0:00</span><button id="gear" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-2.9-1.08l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.2 14H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.27 7.2l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 10 3.09V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 2.9 1.28l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 20.91 10H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button></header>
 <button id="dial" aria-label="Start timer"><svg viewBox="0 0 220 220" aria-hidden="true">
 <circle cx="110" cy="110" r="94" fill="var(--face)"/>
 <circle id="full" cx="110" cy="110" r="94" fill="var(--green)"/>
-<path id="wedge"/>
-<g id="ticks"></g></svg></button>
-<style>
-footer{display:grid;gap:10px;text-align:center}
-#note{margin:0;min-height:24px}
-#row{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:12px;max-width:480px;width:100%;margin:auto}
-#row button{min-height:64px;border-radius:20px;background:var(--face)}
-#row #main{background:var(--ink);color:var(--bg)}
-@media(orientation:landscape) and (max-height:520px){main{grid-template-columns:minmax(0,1fr) 220px;grid-template-rows:auto minmax(0,1fr)}#dial{grid-row:1/3;grid-column:1}header{grid-column:2;grid-row:1}footer{grid-column:2;grid-row:2;align-self:end}#row{grid-auto-flow:row}}
-</style>
-<footer><p id="note" role="status"></p><div id="row"><button id="reset" hidden>Reset</button><button id="main">Start</button></div></footer>
+<path id="wedge"/><g id="ticks"></g></svg></button>
+<footer><p id="note" role="status"></p><div id="row"><button id="start" class="go">Start</button><button id="reset" hidden>Reset</button><button id="begun" hidden>Started</button><button id="done" class="go" hidden>Done</button></div></footer>
 </main>
+<style>
+#free{position:fixed;inset:0;overflow:hidden;background:var(--sky);color:var(--fi)}
+#free.green{--sky:#d3f8ff;--fi:#07381d;--sea:#1cc45c;--deep:#0c9a43;--t:2.6s;--bob:1.3s;--tilt:9deg}
+#free.yellow{--sky:#fff4c9;--fi:#453000;--sea:#ffc928;--deep:#f5a800;--t:7s;--bob:3.4s;--tilt:4deg}
+#free.red{--sky:#341420;--fi:#ffe6d9;--sea:#a8383a;--deep:#7c2430;--t:16s;--bob:8s;--tilt:1.5deg}
+#words{position:relative;z-index:3;padding:calc(var(--pt) + 12px) var(--pr) 0 var(--pl);text-align:center}
+#words h1{margin:0;font-size:clamp(28px,8vw,44px);line-height:1.1;font-weight:900}
+#left{font-size:clamp(76px,25vw,150px);font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+#how{margin:0}
+#sea{position:absolute;inset:auto 0 0;height:56%;will-change:transform}
+#sea::before{content:"";z-index:1;pointer-events:none;position:absolute;inset:27px 0 -60%;background:linear-gradient(var(--sea),var(--deep) 60%)}
+#wave{position:absolute;z-index:1;pointer-events:none;left:0;top:0;width:200%;height:28px;fill:var(--sea);animation:slide var(--t) linear infinite}
+@keyframes slide{to{transform:translateX(-50%)}}
+#pal{position:absolute;left:50%;bottom:calc(100% - 46px);width:min(46vw,26vh,230px);margin-left:calc(min(46vw,26vh,230px)/-2);background:none;padding:0}
+#pal svg{display:block;width:100%;overflow:visible;transform-origin:50% 80%;animation:bob var(--bob) ease-in-out infinite alternate}
+@keyframes bob{from{transform:translateY(4px) rotate(calc(var(--tilt)*-1))}to{transform:translateY(-6px) rotate(var(--tilt))}}
+#pal.flip{animation:flip .9s cubic-bezier(.3,.1,.4,1)}
+@keyframes flip{40%{transform:translateY(-70px) rotate(200deg)}100%{transform:rotate(360deg)}}
+#bits i{position:absolute;border-radius:50%}
+.green #bits i{animation:hop 1.5s ease-in-out infinite alternate}
+.yellow #bits i{animation:hop 6s ease-in-out infinite alternate;opacity:.6}
+.red #bits i{animation:glow 6s ease-in-out infinite alternate}
+@keyframes hop{to{transform:translateY(-34px)}}@keyframes glow{from{opacity:.25}to{opacity:.9}}
+#end{position:absolute;z-index:4;left:50%;bottom:var(--pb);transform:translateX(-50%);min-height:56px;min-width:150px;border-radius:28px;background:var(--fi);color:var(--sky)}
+@media(orientation:landscape) and (max-height:520px){#words{width:56%;padding-top:var(--pt)}#left{font-size:clamp(60px,15vw,120px)}#pal{left:78%}}
+</style>
+<section id="free" hidden>
+<div id="bits" aria-hidden="true"></div>
+<div id="words"><h1 id="title"></h1><div id="left" role="timer"></div><p id="how"></p></div>
+<div id="sea"><button id="pal" aria-label="Make it jump"></button>
+<svg id="wave" viewBox="0 0 800 28" preserveAspectRatio="none" aria-hidden="true"><path d="M0 14Q50 -8 100 14T200 14T300 14T400 14T500 14T600 14T700 14T800 14V28H0Z"/></svg></div>
+<button id="end">End</button>
+</section>
+<style>
+dialog{border:0;border-radius:24px;padding:20px;width:min(420px,calc(100% - 32px));max-height:calc(100% - 32px);overflow:auto;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog h2{margin:0 0 6px;font-size:26px;font-weight:900}
+.set{display:grid;grid-template-columns:minmax(0,1fr) 48px 62px 48px;align-items:center;gap:6px;min-height:64px}
+.set button{height:48px;padding:0;border-radius:16px;background:var(--face);font-size:26px}
+.set button:disabled{opacity:.35}
+.set output{text-align:center;font-size:20px;font-weight:900;font-variant-numeric:tabular-nums}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px}
+#sound{width:100%;min-height:52px;border-radius:16px;background:var(--face);margin:6px 0 12px}
+#close{width:100%;min-height:56px;border-radius:18px;background:var(--ink);color:var(--bg)}
+#defaults{background:none;width:100%;min-height:44px;font-size:17px;margin-top:6px}
+</style>
+<dialog id="settings" aria-labelledby="sh"><h2 id="sh">Settings</h2><div id="sets"></div><button id="sound"></button><button id="close">Save</button><button id="defaults">Restore default times</button></dialog>
 <script>
 {
-const GREEN=60,YELLOW=120; // seconds
 const $=id=>document.getElementById(id),KEY='gyr-timer';
-let start=0,stopped=null,sound=true,phase='',ac=null,lock=null,awake=true;
-try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s.sound===false)sound=false;if(s.start&&Date.now()-s.start<6e5)start=s.start}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({start:stopped===null?start:0,sound}))}catch(e){}};
+const DEF={green:60,yellow:120,free:300}; // default times, in seconds
+const SET=[['green','Green','var(--green)',15,15,900],['yellow','Yellow','var(--yellow)',15,15,900],['free','Free time','',60,60,3600]]; // key,label,dot,step,min,max
+let cfg={...DEF},sound=true,mode='idle',start=0,held=0,freeStart=0,stage='green',how='',phase='',ac=null,lock=null,awake=true,looping=false,over=false;
+// mode: idle -> run -> held (task started, color locked) -> free (free-time countdown)
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify({v:2,cfg,sound,mode,start,held,freeStart,stage,how}))}catch(e){}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'{}');if(s.sound===false)sound=false;
+ if(s.v===2){for(const [k,,,,lo,hi] of SET)if(s.cfg[k]>=lo&&s.cfg[k]<=hi)cfg[k]=s.cfg[k];
+  const now=Date.now(),ok=s.mode==='free'?now-s.freeStart<cfg.free*1000:s.mode==='run'?now-s.start<36e5:s.mode==='held'&&now-s.start<108e5;
+  if(ok)({mode,start,held,freeStart,stage,how}=s)}}catch(e){}
 const fmt=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
+const stageAt=t=>t<cfg.green?'green':t<cfg.green+cfg.yellow?'yellow':'red';
+const elapsed=()=>mode==='run'?Math.max(0,(Date.now()-start)/1000):mode==='held'?held:0;
 $('ticks').innerHTML=Array.from({length:12},(_,i)=>`<path d="M110 6V${i%3?10:13}" transform="rotate(${i*30} 110 110)"/>`).join('');
+
 const audio=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume().catch(()=>{})}catch(e){}};
-const chime=notes=>{if(!sound||!ac||ac.state!=='running')return;notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.22;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.35,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+.6);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.65)})};
-const keepAwake=async()=>{try{const l=await navigator.wakeLock.request('screen');if(start&&stopped===null){lock=l;awake=true}else l.release()}catch(e){awake=false}draw()};
+const chime=(notes,gap=.22,vol=.35)=>{if(!sound||!ac||ac.state!=='running')return;notes.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*gap;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+gap+.4);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+gap+.45)})};
+const keepAwake=async()=>{if(lock&&!lock.released)return;try{const l=await navigator.wakeLock.request('screen');if(mode!=='idle'){lock=l;awake=true}else l.release()}catch(e){awake=false}draw()};
 const letSleep=()=>{try{lock&&lock.release()}catch(e){}lock=null};
+
+const PAL={
+green:`<svg viewBox="0 0 200 170" aria-hidden="true"><path d="M22 92C10 70 18 60 34 74C60 96 80 84 92 78H150C182 84 178 150 122 154H78C40 154 26 120 22 92Z" fill="#ffd21f"/><path d="M34 118C44 142 60 154 78 154H122C150 152 166 136 170 116C140 138 80 142 34 118Z" fill="#f2ac00"/><circle cx="134" cy="54" r="38" fill="#ffd21f"/><path d="M166 48C184 46 194 54 190 60C182 70 168 70 162 66Z" fill="#ff7a1a"/><circle cx="144" cy="44" r="7" fill="#1b1b1b"/><circle cx="146.500" cy="41.500" r="2.400" fill="#fff"/><path d="M62 100C82 92 112 98 112 112C108 130 74 132 62 100Z" fill="#f2ac00"/><path d="M112 22L132 -24L154 20Z" fill="#ff3d81"/><path d="M119 6L143 -3L148 8L115 16Z" fill="#fff"/><circle cx="132" cy="-25" r="8" fill="#22b8ff"/></svg>`,
+yellow:`<svg viewBox="0 0 200 170" aria-hidden="true"><path d="M97 14H103V122H97Z" fill="#6b4320"/><path d="M106 20C150 44 164 80 162 106H106Z" fill="#fff"/><path d="M94 34C64 56 50 84 48 106H94Z" fill="#ff8a3c"/><path d="M103 10L128 18L103 28Z" fill="#e8482c"/><path d="M20 118H180C174 146 158 158 140 158H60C42 158 26 146 20 118Z" fill="#2f7fb8"/><path d="M20 118H180L177 130H23Z" fill="#fff"/></svg>`,
+red:`<svg viewBox="0 0 200 170" aria-hidden="true"><path d="M14 124C14 80 60 62 104 66C140 70 156 92 168 96C172 84 162 72 168 62C176 62 182 70 184 78C190 72 198 72 200 78C198 92 190 104 182 112C172 146 130 160 90 160C44 160 14 150 14 124Z" fill="#7f93c9"/><path d="M14 124C44 138 92 138 140 144C124 156 106 160 90 160C44 160 14 150 14 124Z" fill="#cdd6f0"/><path d="M40 108Q49 117 58 108" fill="none" stroke="#25305a" stroke-width="4" stroke-linecap="round"/><path d="M28 128Q40 134 52 130" fill="none" stroke="#25305a" stroke-width="3" stroke-linecap="round"/></svg>`};
+const COL=['#ff3d81','#22b8ff','#ffd21f','#8a5bff','#ff7a1a'];
+const BITS=[[6,30],[90,27],[14,8],[82,9],[3,17],[94,16],[22,37],[76,36],[30,4],[68,4],[10,42],[88,40]];
+const scene=()=>{
+  $('free').className=stage;$('pal').innerHTML=PAL[stage];over=false;
+  $('bits').innerHTML=BITS.map(([x,y],i)=>{const z=stage==='red'?4+i%3*2:stage==='green'?16+i%3*8:22+i%3*14;
+    return `<i style="left:${x}%;top:${y}%;width:${z}px;height:${z}px;background:${stage==='green'?COL[i%5]:stage==='red'?'#ffe6d9':'#ffe48a'};animation-delay:-${(i*.47).toFixed(2)}s"></i>`}).join('');
+};
+const drawFree=()=>{
+  const left=Math.max(0,cfg.free-(Date.now()-freeStart)/1000),gone=1-left/cfg.free;
+  $('left').textContent=fmt(Math.ceil(left));
+  $('sea').style.transform=`translateY(${(gone*62).toFixed(3)}%)`;
+  if(!left&&!over){over=true;chime(stage==='red'?[440,392,330]:[523,659,784,1047],stage==='red'?.6:.2,stage==='red'?.2:.35)}
+  const h=over?'All finished':{green:'Green time!',yellow:'Yellow time',red:'Red time'}[stage];
+  if($('title').textContent!==h)$('title').textContent=h;
+  const w=over?'Free time is over':how;if($('how').textContent!==w)$('how').textContent=w;
+  const b=over?'OK':'End';if($('end').textContent!==b)$('end').textContent=b;
+};
 const draw=()=>{
-  const t=stopped!==null?stopped:start?Math.max(0,(Date.now()-start)/1000):0;
-  const p=t<GREEN?'green':t<GREEN+YELLOW?'yellow':'red';
-  const gone=p==='green'?t/GREEN:p==='yellow'?(t-GREEN)/YELLOW:0;
-  const col=`var(--${p})`;
+  const free=mode==='free';$('free').hidden=!free;$('task').hidden=free;
+  if(free)return drawFree();
+  const t=elapsed(),p=stageAt(t),gone=p==='green'?t/cfg.green:p==='yellow'?(t-cfg.green)/cfg.yellow:0,col=`var(--${p})`;
   $('full').style.display=gone<.0005?'':'none';$('full').setAttribute('fill',col);
   if(gone>=.0005){const a=gone*2*Math.PI;$('wedge').setAttribute('d',`M110 110L${110+94*Math.sin(a)} ${110-94*Math.cos(a)}A94 94 0 ${gone<.5?1:0} 1 110 16Z`);$('wedge').setAttribute('fill',col)}
   else $('wedge').removeAttribute('d');
-  if(start&&stopped===null&&phase&&p!==phase)chime(p==='yellow'?[660,520]:[440,350,260]);
+  if(mode==='run'&&phase&&p!==phase)chime(p==='yellow'?[660,520]:[440,350,260]);
   phase=p;
   $('time').textContent=fmt(t);
-  const run=start&&stopped===null,label=!start?'Start':run?'Done':'Start again';
-  if($('main').textContent!==label)$('main').textContent=label;
-  $('reset').hidden=!start;
-  $('dial').setAttribute('aria-label',run?`Timer running, ${p}`:start?`Stopped on ${p}`:'Start timer');
-  const note=!start?'Tap the circle to start':!run?`Done in ${fmt(t)}`:awake?'':'Your screen may lock. Tap it now and then.';
+  const idle=mode==='idle';
+  $('start').hidden=!idle;$('gear').hidden=!idle;$('reset').hidden=$('begun').hidden=$('done').hidden=idle;
+  const b=mode==='held'?'Resume':'Started';if($('begun').textContent!==b)$('begun').textContent=b;
+  $('dial').setAttribute('aria-label',idle?'Start timer':mode==='held'?`Paused on ${p}`:`Timer running, ${p}`);
+  const note=idle?'Tap the circle to start':mode==='held'?`Started in ${fmt(t)}. Tap Done when finished.`:awake?'':'Your screen may lock. Tap it now and then.';
   if($('note').textContent!==note)$('note').textContent=note;
 };
-const loop=()=>{draw();if(start&&stopped===null)requestAnimationFrame(loop)};
-const go=()=>{audio();start=Date.now();stopped=null;phase='green';save();keepAwake();loop()};
-const reset=()=>{start=0;stopped=null;phase='';save();letSleep();draw()};
-$('main').onclick=()=>{if(start&&stopped===null){stopped=(Date.now()-start)/1000;save();letSleep();chime([520,660,780]);draw()}else go()};
-$('dial').onclick=()=>{if(!start)go();else audio()};
-$('reset').onclick=reset;
-const sl=()=>{$('sound').textContent=sound?'Sound on':'Sound off';$('sound').setAttribute('aria-pressed',sound)};
-$('sound').onclick=()=>{sound=!sound;audio();sl();save()};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&start&&stopped===null)keepAwake()});
-sl();if(start){keepAwake();loop()}else draw();
+const live=()=>mode==='run'||mode==='free'&&!over;
+const loop=()=>{draw();if(live())requestAnimationFrame(loop);else looping=false};
+const run=()=>{if(mode!=='idle')keepAwake();if(!looping&&live()){looping=true;loop()}else draw()};
+const go=()=>{audio();mode='run';start=Date.now();phase='green';save();run()};
+const home=()=>{mode='idle';phase='';save();letSleep();draw()};
+$('start').onclick=go;
+$('dial').onclick=()=>{if(mode==='idle')go();else audio()};
+$('reset').onclick=home;
+$('begun').onclick=()=>{audio();
+  if(mode==='run'){held=elapsed();mode='held';chime([520,700])}
+  else{start=Date.now()-held*1000;mode='run'}
+  save();run()};
+$('done').onclick=()=>{audio();const t=elapsed();stage=stageAt(t);how=(mode==='held'?'Started in ':'Done in ')+fmt(t);
+  mode='free';freeStart=Date.now();scene();
+  chime(stage==='green'?[523,659,784,1047]:stage==='yellow'?[523,659]:[330,294],stage==='red'?.6:.16,stage==='red'?.2:.35);save();run()};
+$('end').onclick=home;
+$('pal').onclick=()=>{if(stage==='red')return;audio();$('pal').classList.remove('flip');void $('pal').offsetWidth;$('pal').classList.add('flip');chime(stage==='green'?[700,950,700]:[500,620],.09,.2)};
+$('pal').addEventListener('animationend',e=>{if(e.target===$('pal'))$('pal').classList.remove('flip')});
+
+const sets=()=>{for(const [k,,,,lo,hi] of SET){$('o-'+k).textContent=fmt(cfg[k]);$('m-'+k).disabled=cfg[k]<=lo;$('p-'+k).disabled=cfg[k]>=hi}$('sound').textContent=sound?'Sound: on':'Sound: off';$('sound').setAttribute('aria-pressed',sound);save();draw()};
+$('sets').innerHTML=SET.map(([k,l,c])=>`<div class="set"><span>${c?`<span class="dot" style="background:${c}"></span>`:''}${l}</span><button id="m-${k}" aria-label="Less ${l}">−</button><output id="o-${k}"></output><button id="p-${k}" aria-label="More ${l}">+</button></div>`).join('');
+for(const [k,,,step,lo,hi] of SET){const by=d=>()=>{cfg[k]=Math.min(hi,Math.max(lo,cfg[k]+d));sets()};$('m-'+k).onclick=by(-step);$('p-'+k).onclick=by(step)}
+$('gear').onclick=()=>{sets();$('settings').showModal()};
+$('close').onclick=()=>$('settings').close();
+$('sound').onclick=()=>{sound=!sound;audio();sets()};
+$('defaults').onclick=()=>{cfg={...DEF};sets()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&mode!=='idle')keepAwake()});
+if(mode==='free')scene();
+run();
 }
 </script>
 </body></html>
