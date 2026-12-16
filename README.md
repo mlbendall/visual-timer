@@ -9,3 +9,7 @@ A full-screen visual countdown ("Time Timer" style) for a phone browser, followe
 The gear on the start screen changes the times and sound. Settings are saved in that browser.
 
 Everything is in `index.html`; there is no build step. Default times are in `DEF` (in seconds) in the script.
+
+## Use it on an iPhone
+
+Open https://mlbendall.github.io/visual-timer/ in Safari, tap Share, then **Add to Home Screen**. Opened from the icon, it runs full screen.
